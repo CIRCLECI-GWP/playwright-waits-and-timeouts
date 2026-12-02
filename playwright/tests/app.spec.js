@@ -2,9 +2,9 @@
 
 const { test, expect } = require("@playwright/test");
 
-// Base URL for the running React application.
-// Before running tests, ensure the React app is started (e.g., `npm start`).
-const APP_URL = "https://playwright-waits-and-timeouts.vercel.app/";
+// URL of the sample React app. Playwright starts it with `npm start`
+// (see `webServer` in playwright.config.js) before the tests run.
+const APP_URL = "http://localhost:3000";
 
 // Test suite for the entire application.
 test.describe("React Test App", () => {
@@ -16,9 +16,10 @@ test.describe("React Test App", () => {
     // 2. Navigate to the login page within the app.
     await page.getByRole("button", { name: "Login" }).click();
 
-    // 3. Assert that the "Log In" button is initially disabled.
+    // 3. Wait for the "Log In" button to be visible, then assert that it is disabled.
     // Playwright's `toBeDisabled` assertion handles this check gracefully.
     const loginButton = page.getByRole("button", { name: "Log In" });
+    await loginButton.waitFor({ state: "visible", timeout: 5000 });
     await expect(loginButton).toBeDisabled();
 
     // 4. Fill in the form fields.
@@ -28,7 +29,7 @@ test.describe("React Test App", () => {
     // 5. Assert that the button is now enabled.
     // `toBeEnabled` is a web-first assertion that will wait and retry
     // until the element is no longer disabled.
-    await loginButton.waitFor({ state: "visible", timeout: 5000 });
+    await expect(loginButton).toBeEnabled();
 
     // 6. Click the login button and assert navigation to the dashboard.
     await loginButton.click();
@@ -43,10 +44,10 @@ test.describe("React Test App", () => {
     // 1. Navigate to the app.
     await page.goto(`${APP_URL}/dashboard`);
 
-    // 2. Go to the products page.
+    // 2. Go to the products page and wait for the URL to change.
     await page.getByRole("button", { name: "Products" }).click();
 
-    await page.waitForURL("**/dashboard");
+    await page.waitForURL("**/products");
 
     // 3. Click the button to load products.
     await page.getByRole("button", { name: "Load Products" }).click();
@@ -62,9 +63,11 @@ test.describe("React Test App", () => {
     await expect(productList).toHaveCount(3);
     await expect(productList.first()).toHaveText("Laptop");
 
-    // Navigate to the products page and wait for the page resources to load.
-    await page.goto(`${APP_URL}/products`);
+    // Open the products page directly. `goto` returns once the HTML is parsed,
+    // then `waitForLoadState` waits for the page's resources to finish loading.
+    await page.goto(`${APP_URL}/products`, { waitUntil: "domcontentloaded" });
     await page.waitForLoadState("load");
+    await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
   });
 
   test("should wait for timeout - ONLY FOR DEBUGGING PURPOSES", async ({
@@ -73,10 +76,10 @@ test.describe("React Test App", () => {
     // 1. Navigate to the app.
     await page.goto(`${APP_URL}/dashboard`);
 
-    // 2. Go to the products page.
+    // 2. Go to the products page and wait for the URL to change.
     await page.getByRole("button", { name: "Products" }).click();
 
-    await page.waitForURL("**/dashboard");
+    await page.waitForURL("**/products");
 
     // 3. Click the button to load products.
     await page.getByRole("button", { name: "Load Products" }).click();
