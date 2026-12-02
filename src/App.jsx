@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from "react";
 
+// Each page has its own URL, so the browser address changes when you navigate.
+const pageFromPath = (path) => {
+  const name = path.replace(/^\/+|\/+$/g, "");
+  return ["dashboard", "login", "products"].includes(name) ? name : "home";
+};
+const pathForPage = (page) => (page === "home" ? "/" : `/${page}`);
+
 // A simple CSS-in-JS solution for styling without a separate CSS file.
 const styles = {
   body: {
@@ -128,8 +135,7 @@ const LoginPage = ({ setPage }) => {
 
   const handleLogin = () => {
     if (!isButtonDisabled) {
-      // In a real app, this would be a navigation.
-      // Here, we just switch the component being rendered by updating state.
+      // Go to the dashboard (this also changes the URL to /dashboard).
       setPage("dashboard");
     }
   };
@@ -282,8 +288,15 @@ const HomePage = ({ setCartItems }) => {
 // --- Main App Component ---
 
 export default function App() {
-  const [page, setPage] = useState("home");
+  const [page, setPage] = useState(() => pageFromPath(window.location.pathname));
   const [cartItems, setCartItems] = useState(0);
+
+  // Keep the page in step with the browser's Back and Forward buttons.
+  useEffect(() => {
+    const onPopState = () => setPage(pageFromPath(window.location.pathname));
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   // A simple router based on component state.
   const renderPage = () => {
@@ -291,7 +304,7 @@ export default function App() {
       case "dashboard":
         return <DashboardPage />;
       case "login":
-        return <LoginPage setPage={setPage} />;
+        return <LoginPage setPage={navigate} />;
       case "products":
         return <ProductsPage />;
       case "home":
@@ -300,8 +313,11 @@ export default function App() {
     }
   };
 
-  // The navigate function now only updates the state.
+  // Update the URL with the History API, then render the new page.
   const navigate = (newPage) => {
+    if (newPage !== page) {
+      window.history.pushState({}, "", pathForPage(newPage));
+    }
     setPage(newPage);
   };
 
