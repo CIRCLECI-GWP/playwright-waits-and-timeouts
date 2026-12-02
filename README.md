@@ -1,16 +1,16 @@
-# Playwright Test API
+# Mastering waits and timeouts in Playwright
 
-[![CircleCI](https://circleci.com/gh/mwaz/playwright-waits-and-timeouts.svg?style=svg)](https://circleci.com/gh/mwaz/playwright-waits-and-timeouts)
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/CIRCLECI-GWP/playwright-waits-and-timeouts/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/gh/CIRCLECI-GWP/playwright-waits-and-timeouts/tree/main)
 
 <p align="center"><img src="https://avatars3.githubusercontent.com/u/59034516"></p>
 
-This project is a simple React application with playwright tests created from the `create react app` bootstrap project. It is designed to be a testing frontend and test repository for the "Mastering Waits and Timeouts in Playwright" tutorial for CircleCI.
+This project is a simple React application, built with [Vite](https://vite.dev/), with Playwright tests. It is designed to be a testing frontend and test repository for the "Mastering waits and timeouts in Playwright" tutorial for CircleCI.
 
-It provides basic user behaviout for a simulated login, fetching products, adding items to carts and also basic navigation.
+It provides basic user behavior for a simulated login, fetching products, adding items to carts and also basic navigation.
 
 ## Prerequisites
 
-- Node.js (v16 or later)
+- Node.js (the latest 22.x, 24.x or 26.x)
 
 - npm (usually comes with Node.js)
 
@@ -19,7 +19,7 @@ It provides basic user behaviout for a simulated login, fetching products, addin
 Clone the repository for this project using the commands below
 
 ```bash
-git clone git@github.com:mwaz/playwright-waits-and-timeouts.git
+git clone https://github.com/CIRCLECI-GWP/playwright-waits-and-timeouts.git
 ```
 
 Navigate to the project directory in your terminal.
@@ -34,29 +34,32 @@ Install the required dependencies for the application by running:
 npm install
 ```
 
-Install the required dependencies for the test repository by running:
+Install the required dependencies for the test repository, and the browsers Playwright uses, by running:
 
 ```bash
 cd playwright;
 npm install
+npx playwright install --with-deps
 ```
 
-Running the Application
-To start the application, run the following command from the project's root directory:
+## Running the application
+
+To start the application on `http://localhost:3000`, run the following command from the project's root directory:
 
 ```bash
 npm start
 ```
 
-Running Playwright tests
-To start the API server, run the following command from the project's root directory:
+## Running Playwright tests
+
+To run the tests, run the following commands from the project's root directory:
 
 ```bash
 cd playwright;
 npm test
 ```
 
-> **Info:** The API server is also hosted on Vercel at [https://playwright-waits-and-timeouts.vercel.app/](https://playwright-waits-and-timeouts.vercel.app/), which makes it easier to run the tests on CircleCI.
+Playwright starts the application for you (see `webServer` in `playwright/playwright.config.js`). If the application is already running on port 3000, Playwright reuses it. Run `npx playwright show-report` to open the HTML report.
 
 ## Details
 
